@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Professional healthcare dashboard for Smart Tremor Detection System">
+  <title>Smart Tremor Detection System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <aside class="dashboard-sidebar" aria-label="Primary navigation">
+    <header class="sidebar-brand">
+
+      <a class="brand-link" href="#" aria-label="Smart Tremor Detection System dashboard">
+        <span class="brand-mark" aria-hidden="true">ST</span>
+        <span class="brand-name">Smart Tremor Detection System</span>
+      </a>
+    </header>
+
+    <nav class="sidebar-navigation" aria-label="Dashboard navigation">
+      <ul class="navigation-list">
+        <li class="navigation-item">
+          <a class="navigation-link active" href="#dashboard">Dashboard</a>
+        </li>
+        <li class="navigation-item">
+          <a class="navigation-link" href="#monitoring">Live Monitoring</a>
+        </li>
+        <li class="navigation-item">
+          <a class="navigation-link" href="#" id="session-history-btn">Session History</a>
+        </li>
+        <li class="navigation-item">
+          <a class="navigation-link" href="#" id="reports-btn">Reports</a>
+        </li>
+        
+        <li class="navigation-item">
+          <a class="navigation-link" href="#" id="settings-btn">System Settings</a>
+        </li>
+        <li class="navigation-item">
+          <a class="navigation-link" href="#" id="logout-btn">Logout</a>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <div class="dashboard-shell">
+    <header class="dashboard-header">
+      <section class="header-title" aria-labelledby="project-title">
+        <p class="header-eyebrow">Healthcare Monitoring Dashboard</p>
+        <h1 id="project-title">Smart Tremor Detection System</h1>
+      </section>
+
+      <section class="header-actions" aria-label="Dashboard controls">
+        <div class="live-clock" aria-label="Current date and time">
+          <span class="clock-label">Live Clock</span>
+          <time id="live-clock" datetime="">--:--:--</time>
+        </div>
+
+        <p class="connection-indicator" id="esp32-connection-status" aria-live="polite">
+          <span class="connection-dot" aria-hidden="true"></span>
+          <span class="connection-text">ESP32 Connected</span>
+        </p>
+
+        <button class="notification-button" id="notification-button" type="button" aria-label="Open notifications">
+          <span aria-hidden="true">Notifications</span>
+        </button>
+
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle theme">
+          <span aria-hidden="true">Theme</span>
+        </button>
+
+        <button class="profile-summary" id="profile-button" type="button" aria-label="Open profile">
+          <span class="profile-picture" aria-hidden="true">
+            <i class="fa-regular fa-user"></i>
+          </span>
+          <span class="profile-name">Patient Profile</span>
+        </button>
+      </section>
+    </header>
+    
+    <main class="dashboard-main">
+      <section id="dashboard" class="metrics-section" aria-labelledby="metrics-title">
+        <header class="section-header">
+          <h2 id="metrics-title">Live Metrics</h2>
+          <p>Real-time physiological and motion readings from the tremor detection device.</p>
+        </header>
+
+        <div class="metrics-grid">
+          <article class="metric-card" id="heart-rate-card">
+            <header class="metric-card-header">
+              <h3>Heart Rate</h3>
+              <span class="metric-icon" aria-hidden="true">Heart</span>
+            </header>
+            <p class="metric-value">
+              <data id="heart-rate-value" value="0">--</data>
+              <span class="metric-unit">BPM</span>
+            </p>
+            <p class="metric-context">Current pulse rate</p>
+          </article>
+
+          <article class="metric-card" id="tremor-frequency-card">
+            <header class="metric-card-header">
+              <h3>Tremor Frequency</h3>
+              <span class="metric-icon" aria-hidden="true">Wave</span>
+            </header>
+            <p class="metric-value">
+              <data id="tremor-frequency-value" value="0">--</data>
+              <span class="metric-unit">Hz</span>
+            </p>
+            <p class="metric-context">Detected tremor frequency</p>
+          </article>
+
+          <article class="metric-card" id="motion-rms-card">
+            <header class="metric-card-header">
+              <h3>Motion RMS</h3>
+              <span class="metric-icon" aria-hidden="true">Motion</span>
+            </header>
+            <p class="metric-value">
+              <data id="motion-rms-value" value="0">--</data>
+              <span class="metric-unit">RMS</span>
+            </p>
+            <p class="metric-context">Motion intensity index</p>
+          </article>
+
+          <article class="metric-card" id="risk-score-card">
+            <header class="metric-card-header">
+              <h3>Risk Score</h3>
+              <span class="metric-icon" aria-hidden="true">Risk</span>
+            </header>
+            <p class="metric-value">
+              <data id="risk-score-value" value="0">--</data>
+              <span class="metric-unit">%</span>
+            </p>
+            <p class="metric-context">Computed patient risk level</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="monitoring" class="health-summary-section" aria-labelledby="health-summary-title">
+        <header class="section-header">
+          <h2 id="health-summary-title">Health Summary</h2>
+          <p>Clinical overview generated from current sensor readings.</p>
+        </header>
+
+        <article class="health-summary-card">
+          <dl class="health-summary-list">
+            <div class="summary-item">
+              <dt>Current Status</dt>
+              <dd id="current-status-value">Monitoring</dd>
+            </div>
+            <div class="summary-item">
+              <dt>Health Score</dt>
+              <dd>
+                <data id="health-score-value" value="0">--</data>
+                <span>%</span>
+              </dd>
+            </div>
+            <div class="summary-item">
+              <dt>Alert Level</dt>
+              <dd id="alert-level-value">Normal</dd>
+            </div>
+          </dl>
+        </article>
+      </section>
+
+      <section id="history" class="charts-section" aria-labelledby="charts-title">
+        <header class="section-header">
+          <h2 id="charts-title">Sensor Trends</h2>
+          <p>Chart.js placeholders for continuous monitoring charts.</p>
+        </header>
+
+        <div class="charts-grid">
+          <article class="chart-card" id="heart-rate-chart-card">
+            <header class="chart-card-header">
+              <h3>Heart Rate</h3>
+              <p>BPM trend</p>
+            </header>
+            <div class="chart-placeholder">
+              <canvas id="heart-rate-chart" aria-label="Heart rate Chart.js placeholder"></canvas>
+            </div>
+          </article>
+
+          <article class="chart-card" id="tremor-motion-chart-card">
+            <header class="chart-card-header">
+              <h3>Tremor Motion</h3>
+              <p>Motion RMS trend</p>
+            </header>
+            <div class="chart-placeholder">
+              <canvas id="tremor-motion-chart" aria-label="Tremor motion Chart.js placeholder"></canvas>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="reports" class="guidance-section" aria-labelledby="guidance-title">
+        <header class="section-header">
+          <h2 id="guidance-title">Care Guidance</h2>
+          <p>Actionable notes for patient monitoring and safe device use.</p>
+        </header>
+
+        <div class="guidance-grid">
+          <article class="recommendations-card" id="recommendations-card">
+            <header class="card-header">
+              <h3>Recommendations</h3>
+            </header>
+            <ul class="guidance-list" id="recommendations-list">
+              <li>Keep the monitoring band properly secured during measurement sessions.</li>
+              <li>Minimize unnecessary arm movement while readings are being captured.</li>
+              <li>Review sustained abnormal readings with a qualified healthcare professional.</li>
+            </ul>
+          </article>
+
+          <article class="precautions-card" id="precautions-card">
+            <header class="card-header">
+              <h3>Precautions</h3>
+            </header>
+            <ul class="guidance-list" id="precautions-list">
+              <li>Do not use dashboard readings as a substitute for emergency diagnosis.</li>
+              <li>Seek medical support if tremor severity changes suddenly or significantly.</li>
+              <li>Ensure the ESP32 device and sensors are charged and connected before use.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section id="patient" class="event-log-section" aria-labelledby="event-log-title">
+        <header class="section-header">
+          <h2 id="event-log-title">Live Event Log</h2>
+          <p>Timestamped dashboard and device activity.</p>
+        </header>
+
+        <article class="event-log-card">
+          <ol class="event-log-list" id="live-event-log">
+            <li class="event-log-item">
+              <time datetime="">--:--:--</time>
+              <span>Waiting for live ESP32 events.</span>
+            </li>
+          </ol>
+        </article>
+      </section>
+    </main>
+  </div>
+  
+  <!-- Patient Profile Modal -->
+   <div id="profile-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" id="close-profile">&times;</span>
+      <h2>Patient Profile</h2>
+      <div class="profile-details">
+        <p><strong>Name:</strong> Demo Patient</p>
+        <p><strong>Age:</strong> 62 Years</p>
+        <p><strong>Gender:</strong> Male</p>
+        <p><strong>Condition:</strong> Parkinson's Disease</p>
+        <p><strong>Device:</strong> Smart Tremor Wristband</p>
+       <p><strong>Status:</strong> Connected</p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Notification Modal -->
+   <div id="notification-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" id="close-notification">&times;</span>
+      <h2><i class="fa-solid fa-bell"></i> Notifications</h2>
+      <div class="profile-details" id="notification-list">
+        
+      </div>
+    </div>
+  </div>
+  
+  <!-- Session History Modal -->
+   <div id="session-history-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" id="close-session-history">&times;</span>
+      <h2>
+        <i class="fa-solid fa-clock-rotate-left"></i>
+        Session History
+      </h2>
+
+      <div class="profile-details">
+        <p>
+          <strong>10 Jul 2026</strong><br>
+          🕒 11:32 AM<br>
+          Duration: 4 min 12 sec<br>
+          Result: Normal Tremor
+        </p>
+        <hr>
+        <p>
+          <strong>09 Jul 2026</strong><br>
+          🕒 5:18 PM<br>
+          Duration: 3 min 48 sec<br>
+          Result: Mild Tremor
+        </p>
+        <hr>
+        <p>
+          <strong>08 Jul 2026</strong><br>
+          🕒 2:07 PM<br>
+          Duration: 5 min 01 sec<br>
+          Result: Normal Tremor
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Medical Reports Modal -->
+   <div id="reports-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" id="close-reports">&times;</span>
+      <h2><i class="fa-solid fa-file-medical"></i> Medical Report</h2>
+      <div class="profile-details">
+        <div class="report-card">
+          <h3>Latest Assessment</h3>
+          <p><strong>Date:</strong> 13 Jul 2026</p>
+          <p><strong>Patient:</strong> Demo Patient</p>
+          <p><strong>Diagnosis:</strong> Mild Physiological Tremor</p>
+          <p><strong>Average Heart Rate:</strong> 74 BPM</p>
+          <p><strong>Tremor Frequency:</strong> 6.2 Hz</p>
+          <p><strong>Motion RMS:</strong> 0.32</p>
+          <p><strong>Risk Score:</strong>
+            <span class="status-normal">Low Risk</span>
+          </p>
+          <p><strong>Recommendation:</strong></p>
+          <ul>
+            <li>Continue regular monitoring.</li>
+            <li>Avoid excessive caffeine before testing.</li>
+            <li>Repeat assessment after 24 hours.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- System Settings Modal -->
+   <div id="settings-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" id="close-settings">&times;</span>
+      <h2><i class="fa-solid fa-gear"></i> System Settings</h2>
+      <div class="profile-details">
+        <div class="report-card">
+          <p><strong>📡 Device Status:</strong>
+            <span class="status-normal" id="device-status-setting">Disconnected</span>
+          </p>
+          <p><strong>🔄 Auto Refresh:</strong> Enabled</p>
+          <p><strong>🕒 Data Refresh Rate:</strong> 1 Second</p>
+          <p><strong>📶 Wi-Fi Status:</strong>
+            <span id="wifi-status">Connected</span>
+          </p>
+          <p><strong>💻 Dashboard Version:</strong> v1.0</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Logout Modal -->
+   <div id="logout-modal" class="modal">
+    <div class="modal-content" style="max-width:420px; text-align:center;">
+      <span class="close-modal" id="close-logout">&times;</span>
+      <h2><i class="fa-solid fa-right-from-bracket"></i> End Monitoring Session</h2>
+      <p style="margin:25px 0;">
+        Are you sure you want to end this monitoring session?
+      </p>
+      <div style="display:flex; justify-content:center; gap:15px; margin-top:25px;">
+        <button id="cancel-logout"
+          style="
+          min-width:120px;
+          padding:12px 24px;
+          border:none;
+          border-radius:10px;
+          background:#6c757d;
+          color:white;
+          font-size:16px;
+          font-weight:600;
+          cursor:pointer;">
+          Cancel
+        </button>
+        
+        <button id="confirm-logout"
+            style="
+            min-width:120px;
+            padding:12px 24px;
+            border:none;
+            border-radius:10px;
+            background:#dc3545;
+            color:white;
+            font-size:16px;
+            font-weight:600;
+            cursor:pointer;">
+            Logout
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
